@@ -1,5 +1,6 @@
 import { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
+import type { PriceCheckWidget } from "@/web/overlay/widgets";
 import { shallowRef, computed, shallowReactive } from "vue";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import {
@@ -52,6 +53,7 @@ export function useTradeApi() {
     filters: ItemFilters,
     stats: StatFilter[],
     item: ParsedItem,
+    autoSearch = false,
   ) {
     try {
       searchId += 1;
@@ -71,23 +73,30 @@ export function useTradeApi() {
       }
       searchResult.value = _searchResult;
 
+      // fork: na busca automática com "Search all items auto", limita quantos anúncios são baixados
+      const widget = AppConfig<PriceCheckWidget>("price-check")!;
+      const limit =
+        autoSearch && widget.autoSearchAll
+          ? (widget.autoSearchResults ?? 10)
+          : API_FETCH_LIMIT;
+
       // first two req are parallel, then sequential on demand
       {
         const r1 =
           _searchResult.result.length > 0
             ? requestResults(
                 _searchResult.id,
-                _searchResult.result.slice(0, 10),
+                _searchResult.result.slice(0, Math.min(10, limit)),
                 { accountName: AppConfig().accountName },
               ).then((results) => {
                 _fetchResults.push(...results);
               })
             : Promise.resolve();
         const r2 =
-          _searchResult.result.length > 10
+          _searchResult.result.length > 10 && limit > 10
             ? requestResults(
                 _searchResult.id,
-                _searchResult.result.slice(10, 20),
+                _searchResult.result.slice(10, Math.min(20, limit)),
                 { accountName: AppConfig().accountName },
               ).then(async (results) => {
                 await r1.then(() => {
@@ -109,11 +118,11 @@ export function useTradeApi() {
         if (
           (totalNotGrouped < MIN_NOT_GROUPED || totalGrouped < MIN_GROUPED) &&
           fetched < _searchResult.result.length &&
-          fetched < API_FETCH_LIMIT
+          fetched < limit
         ) {
           await requestResults(
             _searchResult.id,
-            _searchResult.result.slice(fetched, fetched + 10),
+            _searchResult.result.slice(fetched, Math.min(fetched + 10, limit)),
             { accountName: AppConfig().accountName },
           ).then((results) => {
             _fetchResults.push(...results);

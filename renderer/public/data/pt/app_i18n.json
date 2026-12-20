@@ -391,6 +391,8 @@
     "warn_expensive": "As seguintes configurações representam um equilibrio entre aumentar a carga no site do PoE e uma verificação de preços conveniente / busca mais precisa.",
     "accurate_collapsed": "Mostrar indicação em listagens colapsadas",
     "auto_search": "Realizar uma busca automática ao pressionar",
+    "auto_search_all": "Buscar todos os itens automaticamente",
+    "auto_search_results": "Resultados",
     "select_stock": "Sempre selecionar o filtro 'Estoque'",
     "show_prediction": "Mostrar previsão de preços",
     "remember_currency": "Lembrar o filtro de moeda de compra",

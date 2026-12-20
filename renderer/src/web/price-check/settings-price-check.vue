@@ -202,6 +202,17 @@
             }}</span>
           </ui-toggle>
         </div>
+        <div class="mb-4 flex items-center">
+          <ui-checkbox v-model="autoSearchAll" class="mr-6">{{
+            t(":auto_search_all")
+          }}</ui-checkbox>
+          <span class="mr-2">{{ t(":auto_search_results") }}</span>
+          <input
+            v-model.number="autoSearchResults"
+            :disabled="!autoSearchAll"
+            class="font-poe block w-16 rounded bg-gray-900 px-1 text-center disabled:opacity-50"
+          />
+        </div>
       </div>
       <div class="mx-2 mb-2">
         <div class="mb-1 flex-1">{{ t(":extra_delay") }}</div>
@@ -345,6 +356,22 @@ export default defineComponent({
         () => configWidget.value,
         "lockedInitialSearch",
       ),
+      autoSearchAll: computed<boolean>({
+        get: () => configWidget.value.autoSearchAll ?? false,
+        set(value) {
+          configWidget.value.autoSearchAll = value;
+        },
+      }),
+      autoSearchResults: computed<number>({
+        get: () => configWidget.value.autoSearchResults ?? 10,
+        set(value) {
+          if (typeof value !== "number" || !Number.isFinite(value)) return;
+          configWidget.value.autoSearchResults = Math.min(
+            Math.max(Math.round(value), 1),
+            100,
+          );
+        },
+      }),
       coreCurrency: configModelValue(() => configWidget.value, "coreCurrency"),
       currencyVolume: configModelValue(
         () => configWidget.value,

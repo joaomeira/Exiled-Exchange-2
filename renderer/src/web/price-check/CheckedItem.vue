@@ -147,10 +147,14 @@ export default defineComponent({
         )!.stats,
     );
     const doSearch = ref(false);
+    // fork: true só na busca automática do Ctrl + D, para aplicar o limite de "Results"
+    let isAutoSearch = false;
     const tradeAPI = ref<"trade" | "bulk">("bulk");
 
     // TradeListing.vue OR TradeBulk.vue
-    const tradeService = ref<{ execSearch(): void } | null>(null);
+    const tradeService = ref<{ execSearch(autoSearch?: boolean): void } | null>(
+      null,
+    );
     // FiltersBlock.vue
     const filtersComponent = ref<ComponentPublicInstance>(null!);
 
@@ -187,6 +191,7 @@ export default defineComponent({
           doSearch.value = false;
         } else {
           doSearch.value = Boolean(
+            widget.value.autoSearchAll ||
             item.rarity === ItemRarity.Unique ||
             item.category === ItemCategory.HeistBlueprint ||
             item.category === ItemCategory.SanctumRelic ||
@@ -196,6 +201,7 @@ export default defineComponent({
             item.isVeiled,
           );
         }
+        isAutoSearch = doSearch.value;
 
         tradeAPI.value = apiToSatisfySearch(
           props.item,
@@ -222,10 +228,12 @@ export default defineComponent({
           itemFilters.value,
         );
 
+        const autoSearch = isAutoSearch;
+        isAutoSearch = false;
         // NOTE: child `trade-xxx` component renders/receives props on nextTick
         nextTick(() => {
           if (tradeService.value) {
-            tradeService.value.execSearch();
+            tradeService.value.execSearch(autoSearch);
           }
         });
       },

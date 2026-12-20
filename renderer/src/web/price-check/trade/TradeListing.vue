@@ -115,7 +115,7 @@
       {{ errorFix }}
     </div>
     <template #actions>
-      <button class="btn" @click="execSearch">{{ t("Retry") }}</button>
+      <button class="btn" @click="execSearch()">{{ t("Retry") }}</button>
       <button class="btn" @click="openTradeLink">{{ t("Browser") }}</button>
     </template>
   </ui-error-box>
@@ -242,8 +242,8 @@ export default defineComponent({
           ];
         }
       }),
-      execSearch: () => {
-        search(props.filters, props.stats, props.item);
+      execSearch: (autoSearch = false) => {
+        search(props.filters, props.stats, props.item, autoSearch);
       },
       execFilterExaltDivine: () => {
         props.filters.trade.currency = "exalted_divine";

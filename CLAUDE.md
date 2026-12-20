@@ -18,6 +18,7 @@
 ## Alterações locais a preservar
 
 - `main/electron-builder.yml`: `publish` aponta para o fork, senão o auto-update instala o binário do Kvan7 sem revisão.
+- Opção "Search all items auto" + "Results" (price check): campos opcionais `autoSearchAll`/`autoSearchResults` em `renderer/src/web/overlay/widgets.ts` (sem migração de `configVersion`, de propósito), UI em `settings-price-check.vue`, uso em `CheckedItem.vue` (`doSearch`, `isAutoSearch` → `execSearch(autoSearch)`), `trade/TradeListing.vue` e `trade/trade-api.ts` (`limit`, só na busca automática; clique em Search/Retry baixa normal), textos `auto_search_all`/`auto_search_results` em `public/data/en` e `pt`. Conferir após cada merge.
 
 ## Build (Windows)
 
