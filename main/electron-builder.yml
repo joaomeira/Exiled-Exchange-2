@@ -1,5 +1,8 @@
 publish:
-  - "github"
+  # auto-update só a partir do fork revisado, nunca direto do upstream
+  - provider: "github"
+    owner: "joaomeira"
+    repo: "Exiled-Exchange-2"
 productName: "Exiled Exchange 2"
 npmRebuild: false
 toolsets:
